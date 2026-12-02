@@ -1,0 +1,44 @@
+# Secret Santa 2026
+
+## Essayer sur le Mac
+
+Ouvrir `docs/index.html` dans le Finder. Saisir un prénom fictif, ajouter une contribution, puis recharger la page pour vérifier que les deux réapparaissent dans le même navigateur. Si le navigateur empêche la sauvegarde pour les fichiers locaux, lancer depuis ce dossier `python3 -m http.server 8765 --bind 127.0.0.1 --directory docs` et ouvrir <http://127.0.0.1:8765>.
+
+Le bouton **Gérer les essais**, en bas de page, ouvre la liste locale. On peut renommer un participant, modifier ou supprimer ses contributions, ou effacer toutes les saisies d’essai. Les données sont enregistrées par le navigateur. Ouvrir toujours le même fichier ou la même adresse pour les retrouver. La version publiée démarre avec la base partagée, initialement vide.
+
+Pour changer le titre, la date ou l’adresse affichée, éditer `docs/index.html`. La présentation se trouve dans `docs/style.css`.
+
+## Mettre en ligne avec GitHub Pages
+
+GitHub Pages héberge les fichiers de la page. Le Worker Cloudflare reçoit les inscriptions et D1 conserve la liste commune. La page affiche les prénoms et les contributions publiés aux visiteurs. Le choix du prénom fonctionne sans compte individuel.
+
+1. Le dépôt distant `origin` est configuré en SSH sur `git@github.com:linaturgan/Secret-Santa-2026.git`. Pour le domaine GitHub Pages par défaut, l’origine à renseigner est `https://linaturgan.github.io`.
+2. Avec Node.js et un compte Cloudflare, créer la base depuis le dossier `api` et copier la configuration d’exemple.
+
+   ```sh
+   npx wrangler login
+   npx wrangler d1 create secret-santa-2026
+   cp wrangler.example.toml wrangler.toml
+   ```
+
+3. Renseigner `database_id` avec l’identifiant retourné et `SITE_ORIGIN` avec l’origine du site dans `api/wrangler.toml`. Puis, toujours depuis `api`, préparer la base et publier l’API.
+
+   ```sh
+   npx wrangler d1 migrations apply secret-santa-2026 --remote
+   npx wrangler deploy
+   ```
+
+4. Copier l’URL HTTPS du Worker dans `docs/config.js`. Depuis le dossier du projet, enregistrer le premier commit et envoyer la branche `main`.
+
+   ```sh
+   git add .gitignore README.md api docs
+   git commit -m "Créer la page Secret Santa 2026"
+   git push -u origin main
+   ```
+
+   Dans **Settings → Pages**, sélectionner **Deploy from a branch**, puis `main` et `/docs`.
+5. Ouvrir la page publiée dans deux navigateurs et vérifier qu’une inscription faite dans l’un apparaît dans l’autre après rechargement.
+
+Pour tester le formulaire sur [GitHub Pages en mode essai](https://linaturgan.github.io/Secret-Santa-2026/?essai=1), ouvrir le lien avec `?essai=1`. Ce mode fonctionne dès la publication de la page, même avant le raccordement à Cloudflare. Les saisies d’essai restent dans le navigateur.
+
+[Configuration de GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-a-github-pages-site) · [Prise en main de Cloudflare D1](https://developers.cloudflare.com/d1/get-started/)

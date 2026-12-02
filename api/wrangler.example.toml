@@ -1,0 +1,11 @@
+name = "secret-santa-2026-api"
+main = "worker.mjs"
+compatibility_date = "2026-03-01"
+
+[vars]
+SITE_ORIGIN = "https://VOTRE-COMPTE.github.io"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "secret-santa-2026"
+database_id = "REMPLACER-PAR-IDENTIFIANT-D1"

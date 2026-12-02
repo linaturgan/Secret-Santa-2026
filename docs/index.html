@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Secret Santa 2026</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<p class="stars" aria-hidden="true">✦ ✧ ✦</p>
+<h1>Secret Santa <span>2026</span></h1>
+<p>Chez <strong>Dany et Jules</strong></p>
+<p><time datetime="2026-12-27T18:00">Dimanche 27 décembre · à partir de 18 h</time></p>
+</header>
+<main>
+<section class="card" aria-labelledby="identity-title">
+<h2 id="identity-title">Qui êtes-vous&nbsp;?</h2>
+<div class="identity">
+<div class="row"><label>Noms enregistrés<select id="person"><option value="">Choisir un nom</option></select></label></div>
+<form id="new-person" class="row"><label>Nouveau nom<input id="name" maxlength="50" placeholder="Votre prénom" required></label><button id="register" class="secondary">Enregistrer</button></form>
+</div>
+<p id="identity-status" class="muted note" aria-live="polite"></p>
+</section>
+<section class="card" aria-labelledby="table-title">
+<h2 id="table-title">Ce qui est déjà prévu</h2>
+<div id="table" class="summary"></div>
+</section>
+<section class="card" aria-labelledby="add-title">
+<h2 id="add-title">Qu’est-ce que vous apportez&nbsp;?</h2>
+<p id="gate" class="muted">Choisissez ou enregistrez votre nom pour ajouter une contribution.</p>
+<form id="add">
+<fieldset id="fields" disabled>
+<div class="fields">
+<label class="wide">Type<select id="type" required><option value="">Choisir un type</option><option>alcool</option><option>soft</option><option>bouffe sucrée</option><option>bouffe salée</option></select></label>
+<label class="wide">Description<input id="description" placeholder="Ex. jus de pomme" maxlength="160" required></label>
+<label>Quantité<input id="quantity" type="number" inputmode="numeric" min="1" max="9999" step="1" placeholder="Ex. 2" required></label>
+<label>Unité<select id="unit" required><option value="">Choisir</option></select></label>
+<label class="wide">Commentaires (végé, sans gluten, etc…)<input id="comments" maxlength="200" placeholder="Facultatif"></label>
+</div>
+<div class="toolbar"><button id="save-entry">Ajouter au tableau</button><button type="button" class="secondary" id="cancel-edit" hidden>Annuler la modification</button></div>
+</fieldset>
+</form>
+<div class="contribution-footer">
+<p id="status" class="status note" role="status"></p>
+<button type="button" class="secondary" id="individual">Récap par personne</button>
+</div>
+</section>
+
+<p id="mode" class="muted note" role="status"></p>
+<button type="button" class="secondary" id="manage" hidden>Gérer les essais</button>
+<noscript>Activez JavaScript pour utiliser le formulaire.</noscript>
+</main>
+<dialog id="recap" aria-labelledby="recap-title">
+<div class="dialog-head"><h2 id="recap-title">Récap par personne</h2><form method="dialog"><button class="secondary">Fermer</button></form></div>
+<label>Personne à afficher<select id="filter"></select></label>
+<div id="recap-content"></div>
+</dialog>
+<dialog id="management" aria-labelledby="management-title">
+<div class="dialog-head"><h2 id="management-title">Gérer les essais</h2><form method="dialog"><button class="secondary">Fermer</button></form></div>
+<label>Personne à modifier<select id="managed-person"></select></label>
+<form id="rename-person" class="row" hidden>
+<label>Nouveau prénom<input id="renamed-person" maxlength="50" required></label>
+<button class="secondary">Renommer</button>
+</form>
+<div class="toolbar">
+<button type="button" class="secondary" id="delete-person" hidden>Supprimer cette personne</button>
+<button type="button" class="secondary" id="clear-tests">Effacer tous les essais</button>
+</div>
+<p id="management-status" class="status note" role="status"></p>
+<div id="managed-entries"></div>
+</dialog>
+<script src="config.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>
