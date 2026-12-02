@@ -42,23 +42,55 @@ function element(tag, value) {
   node.textContent = value;
   return node;
 }
+
+const plantDietTerms = [
+  /v[ée]g[ée](?:(?:tarien|talien)(?:ne)?s?|(?:tarisme|talisme)s?|s)?/,
+  /v[ée]gan(?:e?s?|ismes?|isms?)/,
+  /vegetarians?/,
+  /sans[\s-]+viande/,
+  /sans[\s-]+produits?[\s-]+d['’]origine[\s-]+animale/,
+  /100\s*%\s*v[ée]g[ée]ta(?:le?s?|ux)/
+];
+const glutenFreeTerms = [
+  /sans[\s-]+(?:(?:aucun|aucune)[\s-]+)?(?:traces?[\s-]+de[\s-]+)?gluten/,
+  /(?:exempt|d[ée]pourvu)(?:e?s?)[\s-]+de[\s-]+gluten/,
+  /ne\s+contient\s+pas\s+de\s+gluten/,
+  /(?:z[ée]ro|0(?:\s*%)?)(?:\s+de)?\s+gluten/,
+  /gluten[\s-]*free/,
+  /(?:no|without|free[\s-]+from)[\s-]+gluten/
+];
+const dietaryMentions = new RegExp(
+  String.raw`(?<![\p{L}\p{M}\p{N}])` +
+  `(?:(?<gluten>${glutenFreeTerms.map(term => term.source).join('|')})|${plantDietTerms.map(term => term.source).join('|')})` +
+  String.raw`(?![\p{L}\p{M}\p{N}])`,
+  'giu'
+);
+const deniedDiet = /(?:\b(?:pas|non|not)(?:\s+(?:du tout|vraiment|forc[ée]ment|garanti(?:e?s?)|certifi[ée](?:e?s?)))?[\s-]+|\b(?:sans|pas de)\s+garantie(?:\s+de\s+|\s+d['’])?\s*)$/iu;
+
 function dietaryComment(text) {
+  text = text.normalize('NFC');
   const node = element('span', text);
-  const mentions = /(?<![\p{L}\p{M}\p{N}])(?:(sans[\s-]+gluten)|v[ée]g[ée](?:tarien(?:ne)?s?)?|sans[\s-]+viande)(?![\p{L}\p{M}\p{N}])/giu;
-  const matches = [...text.matchAll(mentions)];
-  const styles = new Set(matches.map(match => match[1] ? 'diet-gluten-free' : 'diet-vegetarian'));
-  if (styles.size === 1) node.className = [...styles][0];
-  if (styles.size > 1) {
-    let start = 0;
-    node.textContent = '';
-    for (const match of matches) {
-      const mention = element('span', match[0]);
-      mention.className = match[1] ? 'diet-gluten-free' : 'diet-vegetarian';
-      node.append(text.slice(start, match.index), mention);
-      start = match.index + match[0].length;
-    }
-    node.append(text.slice(start));
+  const searchText = text.replace(/[‐‑‒–−]/g, '-');
+  const mentions = [...searchText.matchAll(dietaryMentions)];
+  const matches = mentions.filter(match => !deniedDiet.test(searchText.slice(0, match.index)) &&
+    !/^\s*\?/.test(text.slice(match.index + match[0].length)));
+  if (!matches.length) return node;
+  const styleFor = match => match.groups.gluten ? 'diet-gluten-free' : 'diet-vegetarian';
+  const styles = new Set(matches.map(styleFor));
+  if (styles.size === 1 && matches.length === mentions.length) {
+    node.className = styleFor(matches[0]);
+    return node;
   }
+  let start = 0;
+  node.textContent = '';
+  for (const match of matches) {
+    const end = match.index + match[0].length;
+    const mention = element('span', text.slice(match.index, end));
+    mention.className = styleFor(match);
+    node.append(text.slice(start, match.index), mention);
+    start = end;
+  }
+  node.append(text.slice(start));
   return node;
 }
 function fillNames(select, selected) {

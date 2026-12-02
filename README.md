@@ -8,6 +8,13 @@ Le bouton **Gérer les essais**, en bas de page, ouvre la liste locale. On peut 
 
 Pour changer le titre, la date ou l’adresse affichée, éditer `docs/index.html`. La présentation se trouve dans `docs/style.css`.
 
+## Mentions mises en évidence dans les récapitulatifs
+
+- **Rouge**. Végé, végétarien, végétarienne, végétarisme, végétalien, végétalienne, végétalisme, végan, végane, véganisme, veganism, vegetarian, sans viande, sans produit d’origine animale et 100 % végétal.
+- **Bleu**. Sans gluten, sans aucun gluten, sans trace de gluten, sans aucune trace de gluten, exempt ou dépourvu de gluten, ne contient pas de gluten, zéro ou 0 % de gluten, gluten-free, gluten free, glutenfree, no gluten, without gluten et free from gluten.
+
+La détection accepte les majuscules, les accents facultatifs et les variantes usuelles de genre et de nombre. Les formulations comme « non végan », « pas garanti sans gluten » et « sans gluten ? » restent en texte ordinaire.
+
 ## Liste commune avec Firebase
 
 GitHub Pages héberge la page et Cloud Firestore conserve les prénoms et contributions. Les visiteurs peuvent consulter le tableau et ajouter des données. Dans la [console Firebase](https://console.firebase.google.com/), les collections `participants` et `contributions` permettent de corriger ou de supprimer les données partagées. Pour retirer un participant et ses apports, supprimer ses contributions puis son document dans `participants`.

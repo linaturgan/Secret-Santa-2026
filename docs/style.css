@@ -295,7 +295,7 @@ fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 
 .summary-breakdown li { padding: .35rem 0; }
 .summary-breakdown .summary-quantity { font-size: inherit; }
-.diet-vegetarian { color: #84296b; font-weight: 750; }
+.diet-vegetarian { color: var(--cranberry); font-weight: 750; }
 .diet-gluten-free { color: #1d5eaa; font-weight: 750; }
 
 dialog {
