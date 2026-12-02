@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Secret Santa 2026</title>
-<link rel="stylesheet" href="style.css?v=20261202">
+<link rel="stylesheet" href="style.css?v=20261202-2">
 </head>
 <body>
 <header>
@@ -26,11 +26,11 @@
 </div>
 <p id="identity-status" class="muted note" aria-live="polite"></p>
 </section>
-<section class="card" aria-labelledby="table-title">
+<section class="open-section" aria-labelledby="table-title">
 <h2 id="table-title">Ce qui est déjà prévu</h2>
 <div id="table" class="summary"></div>
 </section>
-<section class="card" aria-labelledby="add-title">
+<section class="open-section" aria-labelledby="add-title">
 <h2 id="add-title">Qu’est-ce que vous apportez&nbsp;?</h2>
 <p id="gate" class="muted">Choisissez ou enregistrez votre nom pour ajouter une contribution.</p>
 <form id="add">
@@ -62,6 +62,7 @@
 </dialog>
 <dialog id="management" aria-labelledby="management-title">
 <div class="dialog-head"><h2 id="management-title">Gérer les essais</h2><form method="dialog"><button class="secondary">Fermer</button></form></div>
+<p class="muted note">Ces prénoms et contributions sont enregistrés dans ce navigateur.</p>
 <label>Personne à modifier<select id="managed-person"></select></label>
 <form id="rename-person" class="row" hidden>
 <label>Nouveau prénom<input id="renamed-person" maxlength="50" required></label>
@@ -75,6 +76,6 @@
 <div id="managed-entries"></div>
 </dialog>
 <script src="config.js" defer></script>
-<script src="app.js?v=20261202" defer></script>
+<script src="app.js?v=20261202-2" defer></script>
 </body>
 </html>

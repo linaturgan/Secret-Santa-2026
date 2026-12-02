@@ -4,7 +4,7 @@
 
 Ouvrir `docs/index.html` dans le Finder. Saisir un prénom fictif, ajouter une contribution, puis recharger la page pour vérifier que les deux réapparaissent dans le même navigateur. Si le navigateur empêche la sauvegarde pour les fichiers locaux, lancer depuis ce dossier `python3 -m http.server 8765 --bind 127.0.0.1 --directory docs` et ouvrir <http://127.0.0.1:8765>.
 
-Le bouton **Gérer les essais**, en bas de page, ouvre la liste locale. On peut renommer un participant, modifier ou supprimer ses contributions, ou effacer toutes les saisies d’essai. Les données sont enregistrées par le navigateur. Ouvrir toujours le même fichier ou la même adresse pour les retrouver. La version publiée démarre avec la base partagée, initialement vide.
+Le bouton **Gérer les essais**, en bas de page, ouvre la liste locale. On peut renommer un participant, modifier ou supprimer ses contributions, ou effacer toutes les saisies d’essai. Les données sont enregistrées par le navigateur. Ouvrir toujours le même fichier ou la même adresse pour les retrouver.
 
 Pour changer le titre, la date ou l’adresse affichée, éditer `docs/index.html`. La présentation se trouve dans `docs/style.css`.
 
@@ -39,6 +39,6 @@ GitHub Pages héberge les fichiers de la page. Le Worker Cloudflare reçoit les 
    Dans **Settings → Pages**, sélectionner **Deploy from a branch**, puis `main` et `/docs`.
 5. Ouvrir la page publiée dans deux navigateurs et vérifier qu’une inscription faite dans l’un apparaît dans l’autre après rechargement.
 
-Sur [GitHub Pages](https://linaturgan.github.io/Secret-Santa-2026/), le formulaire conserve les saisies dans le navigateur tant que l’URL du Worker est vide. Ces saisies ne sont pas importées lorsque la base partagée est raccordée. Le [mode essai](https://linaturgan.github.io/Secret-Santa-2026/?essai=1) utilise une liste séparée et reste disponible après le raccordement.
+Sur [GitHub Pages](https://linaturgan.github.io/Secret-Santa-2026/), le formulaire conserve les saisies dans le stockage local du navigateur tant que l’URL du Worker est vide. Pour nettoyer les données du navigateur utilisé, ouvrir **Gérer les essais**, puis **Effacer tous les essais** et confirmer. Ces saisies ne sont pas importées lorsque la base partagée est raccordée. Le [mode essai](https://linaturgan.github.io/Secret-Santa-2026/?essai=1) utilise une liste séparée et reste disponible après le raccordement.
 
 [Configuration de GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-a-github-pages-site) · [Prise en main de Cloudflare D1](https://developers.cloudflare.com/d1/get-started/)

@@ -457,7 +457,7 @@ function saveManagement(name, message) {
   byId('managed-person').focus();
 }
 
-if (testMode) {
+if (local) {
   byId('manage').hidden = false;
   byId('manage').addEventListener('click', () => {
     byId('management-status').textContent = '';

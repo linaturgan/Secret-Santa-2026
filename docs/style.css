@@ -90,7 +90,12 @@ main {
   box-shadow: 0 8px 26px #79492b15;
 }
 
-.card h2::after {
+.open-section {
+  margin-bottom: 1.1rem;
+  padding: clamp(.85rem, 2.5vw, 1.5rem) clamp(1.05rem, 3.2vw, 1.8rem);
+}
+
+main h2::after {
   display: block;
   width: 2.6rem;
   height: 3px;
@@ -188,10 +193,6 @@ fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 .summary-empty {
   grid-column: 1 / -1;
   margin: 0;
-  padding: 1.1rem;
-  border: 1px dashed #d4b389;
-  border-radius: .85rem;
-  background: #fff3da;
   color: var(--muted);
 }
 
