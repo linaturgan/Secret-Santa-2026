@@ -1,0 +1,40 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function validText(value, min, max) {
+      return value is string && value.size() >= min && value.size() <= max;
+    }
+
+    match /participants/{participantId} {
+      allow read: if true;
+      allow create: if participantId.matches('n-[^/]+')
+        && request.resource.data.keys().hasOnly(['name'])
+        && validText(request.resource.data.name, 1, 50)
+        && request.resource.data.name.matches('.*[^[:space:]].*');
+    }
+
+    match /contributions/{entryId} {
+      function validContribution() {
+        let entry = request.resource.data;
+        return entry.keys().hasOnly([
+            'participantId', 'name', 'type', 'description',
+            'quantity', 'unit', 'comments', 'createdAt'
+          ])
+          && entry.participantId is string
+          && entry.participantId.matches('n-[^/]+')
+          && validText(entry.name, 1, 50)
+          && entry.type in ['alcool', 'soft', 'bouffe sucrée', 'bouffe salée']
+          && validText(entry.description, 1, 160)
+          && entry.description.matches('.*[^[:space:]].*')
+          && entry.quantity is int && entry.quantity >= 1 && entry.quantity <= 9999
+          && entry.unit in ['bouteille', 'paquet', 'canette', 'pièce', 'portion', 'boîte', 'sachet', 'litre', 'kg', 'g']
+          && validText(entry.comments, 0, 200)
+          && entry.createdAt == request.time
+          && get(/databases/$(database)/documents/participants/$(entry.participantId)).data.name == entry.name;
+      }
+
+      allow read: if true;
+      allow create: if entryId.matches('[0-9a-f]{32}') && validContribution();
+    }
+  }
+}

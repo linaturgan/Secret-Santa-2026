@@ -13,9 +13,11 @@ const browserPreview = new URLSearchParams(location.search).get('essai') === '1'
 const testMode = browserPreview || location.protocol === 'file:' ||
   ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
 const api = window.SECRET_SANTA_API;
-const local = testMode || !api;
+const firebaseConfig = window.SECRET_SANTA_FIREBASE;
+const local = testMode || (!firebaseConfig && !api);
 const storageKey = local && !testMode ? 'secret-santa-2026-v1-hosted' : 'secret-santa-2026-v1';
 const mode = byId('mode');
+let firestore;
 let ready = false;
 let busy = false;
 let editing = null;
@@ -235,17 +237,18 @@ function selectPerson(name) {
 }
 
 function render() {
+  const selected = data.names.includes(current);
   fillNames(byId('person'), current);
   byId('person').disabled = !ready || busy;
   byId('name').disabled = !ready || busy;
   byId('register').disabled = !ready || busy;
-  byId('fields').disabled = !ready || !current || busy;
-  byId('gate').hidden = !ready || Boolean(current);
+  byId('fields').disabled = !ready || !selected || busy;
+  byId('gate').hidden = !ready || selected;
   byId('save-entry').textContent = editing ? 'Enregistrer la modification' : 'Ajouter au tableau';
   byId('cancel-edit').hidden = !editing;
   const identity = byId('identity-status');
-  identity.textContent = current ? 'Vous complétez le tableau au nom de ' + current + '.' : '';
-  if (current && local && !testMode && storageAvailable) {
+  identity.textContent = selected ? 'Vous complétez le tableau au nom de ' + current + '.' : '';
+  if (selected && local && !testMode && storageAvailable) {
     identity.append(' Les saisies sont conservées dans ce navigateur.');
   }
   byId('individual').disabled = !ready;
@@ -280,7 +283,7 @@ async function change(action) {
     await action();
     return true;
   } catch (error) {
-    byId('status').textContent = error instanceof TypeError || error.name === 'TimeoutError'
+    byId('status').textContent = error instanceof TypeError || error.name === 'TimeoutError' || error.name === 'FirebaseError'
       ? 'Impossible de joindre le tableau. Réessayez dans un instant.'
       : error.message;
     return false;
@@ -325,6 +328,9 @@ byId('new-person').addEventListener('submit', async event => {
         data.names.push(name);
         persistLocal();
       }
+    } else if (firestore) {
+      savedName = await firestore.registerName(name);
+      if (!data.names.includes(savedName)) data.names = [...data.names, savedName];
     } else {
       const result = await request('/names', { name });
       data = result.state;
@@ -339,7 +345,7 @@ byId('new-person').addEventListener('submit', async event => {
 
 byId('add').addEventListener('submit', async event => {
   event.preventDefault();
-  if (!ready || busy || !current) return;
+  if (!ready || busy || !data.names.includes(current)) return;
   const entry = {
     name: current,
     type: byId('type').value,
@@ -368,6 +374,8 @@ byId('add').addEventListener('submit', async event => {
       if (editing) data.entries = data.entries.map(item => item.id === editing ? entry : item);
       else data.entries.push(entry);
       persistLocal();
+    } else if (firestore) {
+      await firestore.addEntry(entry);
     } else {
       data = (await request('/entries', entry)).state;
     }
@@ -521,6 +529,26 @@ async function refresh() {
   }
 }
 
+function showFirestoreError() {
+  ready = false;
+  mode.textContent = 'Impossible de synchroniser le tableau partagé. Rechargez la page pour réessayer.';
+  render();
+}
+
+async function startFirestore() {
+  try {
+    const { connectFirestore } = await import('./firestore.js');
+    firestore = connectFirestore(firebaseConfig, nameKey, state => {
+      data = state;
+      ready = true;
+      mode.textContent = '';
+      render();
+    }, showFirestoreError);
+  } catch {
+    showFirestoreError();
+  }
+}
+
 try {
   current = localStorage.getItem(personKey) || '';
 } catch {
@@ -533,7 +561,11 @@ if (local) {
   ready = true;
 } else {
   mode.textContent = 'Chargement du tableau…';
-  window.addEventListener('focus', refresh);
-  refresh();
+  if (firebaseConfig) {
+    startFirestore();
+  } else {
+    window.addEventListener('focus', refresh);
+    refresh();
+  }
 }
 render();

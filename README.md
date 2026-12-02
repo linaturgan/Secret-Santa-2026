@@ -8,9 +8,20 @@ Le bouton **Gérer les essais**, en bas de page, ouvre la liste locale. On peut 
 
 Pour changer le titre, la date ou l’adresse affichée, éditer `docs/index.html`. La présentation se trouve dans `docs/style.css`.
 
-## Mettre en ligne avec GitHub Pages
+## Liste commune avec Firebase
 
-GitHub Pages héberge les fichiers de la page. Le Worker Cloudflare reçoit les inscriptions et D1 conserve la liste commune. La page affiche les prénoms et les contributions publiés aux visiteurs. Le choix du prénom fonctionne sans compte individuel.
+GitHub Pages héberge la page et Cloud Firestore conserve les prénoms et contributions. Les visiteurs peuvent consulter le tableau et ajouter des données. Dans la [console Firebase](https://console.firebase.google.com/), les collections `participants` et `contributions` permettent de corriger ou de supprimer les données partagées. Pour retirer un participant et ses apports, supprimer ses contributions puis son document dans `participants`.
+
+1. Créer la base Firestore `(default)` en mode production et enregistrer une application Web.
+2. Dans **Firestore → Règles**, publier le contenu de `firestore.rules`.
+3. Renseigner la configuration publique de l’application Web dans `docs/config.js`. GitHub Pages publie la branche `main` depuis `/docs`.
+4. Tester une inscription et une contribution sur deux appareils ou dans deux sessions de navigation. Les deux tableaux se synchronisent pendant qu’ils sont ouverts. Les anciens essais du navigateur restent dans leur liste locale.
+
+Le [mode essai](https://linaturgan.github.io/Secret-Santa-2026/?essai=1) utilise une liste séparée. Le bouton **Gérer les essais** permet d’y effacer les saisies de ce navigateur.
+
+## Utiliser le Worker Cloudflare à la place de Firebase
+
+Retirer la configuration Firebase de `docs/config.js` pour activer l’API du Worker. La page affiche les prénoms et les contributions publiés aux visiteurs. Le choix du prénom fonctionne sans compte individuel.
 
 1. Le dépôt distant `origin` est configuré en SSH sur `git@github.com:linaturgan/Secret-Santa-2026.git`. Pour le domaine GitHub Pages par défaut, l’origine à renseigner est `https://linaturgan.github.io`.
 2. Avec Node.js et un compte Cloudflare, créer la base depuis le dossier `api` et copier la configuration d’exemple.
@@ -38,7 +49,5 @@ GitHub Pages héberge les fichiers de la page. Le Worker Cloudflare reçoit les 
 
    Dans **Settings → Pages**, sélectionner **Deploy from a branch**, puis `main` et `/docs`.
 5. Ouvrir la page publiée dans deux navigateurs et vérifier qu’une inscription faite dans l’un apparaît dans l’autre après rechargement.
-
-Sur [GitHub Pages](https://linaturgan.github.io/Secret-Santa-2026/), le formulaire conserve les saisies dans le stockage local du navigateur tant que l’URL du Worker est vide. Pour nettoyer les données du navigateur utilisé, ouvrir **Gérer les essais**, puis **Effacer tous les essais** et confirmer. Ces saisies ne sont pas importées lorsque la base partagée est raccordée. Le [mode essai](https://linaturgan.github.io/Secret-Santa-2026/?essai=1) utilise une liste séparée et reste disponible après le raccordement.
 
 [Configuration de GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-a-github-pages-site) · [Prise en main de Cloudflare D1](https://developers.cloudflare.com/d1/get-started/)
