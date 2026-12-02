@@ -39,6 +39,6 @@ GitHub Pages héberge les fichiers de la page. Le Worker Cloudflare reçoit les 
    Dans **Settings → Pages**, sélectionner **Deploy from a branch**, puis `main` et `/docs`.
 5. Ouvrir la page publiée dans deux navigateurs et vérifier qu’une inscription faite dans l’un apparaît dans l’autre après rechargement.
 
-Pour tester le formulaire sur [GitHub Pages en mode essai](https://linaturgan.github.io/Secret-Santa-2026/?essai=1), ouvrir le lien avec `?essai=1`. Ce mode fonctionne dès la publication de la page, même avant le raccordement à Cloudflare. Les saisies d’essai restent dans le navigateur.
+Sur [GitHub Pages](https://linaturgan.github.io/Secret-Santa-2026/), le formulaire conserve les saisies dans le navigateur tant que l’URL du Worker est vide. Ces saisies ne sont pas importées lorsque la base partagée est raccordée. Le [mode essai](https://linaturgan.github.io/Secret-Santa-2026/?essai=1) utilise une liste séparée et reste disponible après le raccordement.
 
 [Configuration de GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-a-github-pages-site) · [Prise en main de Cloudflare D1](https://developers.cloudflare.com/d1/get-started/)

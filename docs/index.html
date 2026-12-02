@@ -18,7 +18,11 @@
 <h2 id="identity-title">Qui êtes-vous&nbsp;?</h2>
 <div class="identity">
 <div class="row"><label>Noms enregistrés<select id="person"><option value="">Choisir un nom</option></select></label></div>
-<form id="new-person" class="row"><label>Nouveau nom<input id="name" maxlength="50" placeholder="Votre prénom" required></label><button id="register" class="secondary">Enregistrer</button></form>
+<form id="new-person" class="registration">
+<label for="name">Tu n’es pas encore enregistré dans la liste&nbsp;? Saisis ton nom ici&nbsp;:</label>
+<input id="name" maxlength="50" placeholder="Votre prénom" required>
+<button id="register" class="secondary">Enregistrer</button>
+</form>
 </div>
 <p id="identity-status" class="muted note" aria-live="polite"></p>
 </section>

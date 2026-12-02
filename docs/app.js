@@ -8,12 +8,13 @@ const summaryCategories = new Map([
   ['bouffe salée', { theme: 'gold', icon: '🧀' }]
 ]);
 const columns = [['Nom','name'], ['Type','type'], ['Description','description'], ['Quantité','amount'], ['Commentaires','comments']];
-const storageKey = 'secret-santa-2026-v1';
 let data = { names: [], entries: [] };
 const browserPreview = new URLSearchParams(location.search).get('essai') === '1';
-const local = browserPreview || location.protocol === 'file:' ||
+const testMode = browserPreview || location.protocol === 'file:' ||
   ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
 const api = window.SECRET_SANTA_API;
+const local = testMode || !api;
+const storageKey = local && !testMode ? 'secret-santa-2026-v1-hosted' : 'secret-santa-2026-v1';
 const mode = byId('mode');
 let ready = false;
 let busy = false;
@@ -196,7 +197,7 @@ function nameKey(name) {
 
 function storageFailed() {
   storageAvailable = false;
-  mode.textContent = 'Le navigateur bloque la sauvegarde locale. Les essais seront perdus en fermant ou en rechargeant cette page.';
+  mode.textContent = 'Le navigateur bloque la sauvegarde locale. Les saisies seront perdues en fermant ou en rechargeant cette page.';
 }
 
 function readLocal() {
@@ -242,7 +243,11 @@ function render() {
   byId('gate').hidden = !ready || Boolean(current);
   byId('save-entry').textContent = editing ? 'Enregistrer la modification' : 'Ajouter au tableau';
   byId('cancel-edit').hidden = !editing;
-  byId('identity-status').textContent = current ? 'Vous complétez le tableau au nom de ' + current + '.' : '';
+  const identity = byId('identity-status');
+  identity.textContent = current ? 'Vous complétez le tableau au nom de ' + current + '.' : '';
+  if (current && local && !testMode && storageAvailable) {
+    identity.append(' Les saisies sont conservées dans ce navigateur.');
+  }
   byId('individual').disabled = !ready;
   renderSummary();
   if (byId('recap').open) {
@@ -452,7 +457,7 @@ function saveManagement(name, message) {
   byId('managed-person').focus();
 }
 
-if (local) {
+if (testMode) {
   byId('manage').hidden = false;
   byId('manage').addEventListener('click', () => {
     byId('management-status').textContent = '';
@@ -522,15 +527,13 @@ try {
   // The page can still open without a remembered selection.
 }
 if (local) {
-  mode.textContent = 'Mode essai · Les prénoms et les contributions sont conservés dans ce navigateur.';
+  if (testMode) mode.textContent = 'Mode essai · Les prénoms et les contributions sont conservés dans ce navigateur.';
   readLocal();
   if (!data.names.includes(current)) current = '';
   ready = true;
-} else if (api) {
+} else {
   mode.textContent = 'Chargement du tableau…';
   window.addEventListener('focus', refresh);
   refresh();
-} else {
-  mode.textContent = 'Le tableau partagé sera disponible après la configuration du site.';
 }
 render();
