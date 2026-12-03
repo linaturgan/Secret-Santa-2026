@@ -313,6 +313,10 @@ dialog::backdrop { background: #102d25aa; }
 .dialog-head { display: flex; justify-content: space-between; align-items: start; gap: .75rem; }
 .dialog-head button { flex: none; }
 dialog form + .toolbar { margin-top: .6rem; }
+.recap-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: .55rem; }
+.recap-editing th:nth-child(-n+2) { width: 13%; }
+.recap-editing th:last-child { width: 22%; }
+.recap-editing .toolbar button { padding-inline: .5rem; font-size: .875rem; }
 .management-list { padding-left: 1.25rem; }
 .management-list li { margin: .65rem 0; }
 .management-list .toolbar { margin-top: .25rem; }

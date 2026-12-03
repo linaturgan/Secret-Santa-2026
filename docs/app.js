@@ -21,6 +21,7 @@ let firestore;
 let ready = false;
 let busy = false;
 let editing = null;
+let editingRecap = false;
 let pendingEntry = null;
 let storageAvailable = true;
 let current = '';
@@ -98,12 +99,18 @@ function fillNames(select, selected) {
   for (const name of [...data.names].sort((a,b) => a.localeCompare(b, 'fr'))) select.add(new Option(name, name));
   select.value = data.names.includes(selected) ? selected : '';
 }
-function makeTable(entries) {
+function makeTable(entries, showActions) {
   const table = document.createElement('table');
   table.className = 'responsive';
+  if (showActions) table.classList.add('recap-editing');
   const header = table.createTHead().insertRow();
   for (const [label] of columns) {
     const cell = element('th', label);
+    cell.scope = 'col';
+    header.append(cell);
+  }
+  if (showActions) {
+    const cell = element('th', 'Actions');
     cell.scope = 'col';
     header.append(cell);
   }
@@ -115,6 +122,24 @@ function makeTable(entries) {
       cell.dataset.label = label;
       if (key === 'comments' && entry.comments) cell.append(dietaryComment(entry.comments));
       else cell.textContent = (key === 'amount' ? amount(entry.quantity, entry.unit) : entry[key]) || '—';
+    }
+    if (showActions) {
+      const cell = row.insertCell();
+      cell.dataset.label = 'Actions';
+      if (canEditEntry(entry)) {
+        const actions = element('div', '');
+        actions.className = 'toolbar';
+        const modify = managementButton('Modifier', () => beginEntryEdit(entry, byId('recap')));
+        const remove = managementButton('Supprimer', () => deleteRecapEntry(entry));
+        modify.disabled = busy;
+        remove.disabled = busy;
+        modify.setAttribute('aria-label', 'Modifier ' + entry.description);
+        remove.setAttribute('aria-label', 'Supprimer ' + entry.description);
+        actions.append(modify, remove);
+        cell.append(actions);
+      } else {
+        cell.textContent = '—';
+      }
     }
   }
   return table;
@@ -213,7 +238,20 @@ function renderRecap() {
   const selected = byId('filter').value;
   const entries = data.entries.filter(entry => entry.name === selected);
   const message = selected ? 'Aucune contribution pour cette personne.' : 'Choisissez une personne dans la liste.';
-  byId('recap-content').replaceChildren(entries.length ? makeTable(entries) : element('p', message));
+  const canEdit = entries.some(canEditEntry);
+  const showActions = editingRecap && canEdit;
+  const toggle = byId('recap-edit');
+  toggle.hidden = !canEdit;
+  toggle.disabled = busy;
+  toggle.textContent = showActions ? 'Terminer' : 'Modifier';
+  const note = byId('recap-edit-note');
+  note.hidden = !firestore || !entries.some(entry => !canEditEntry(entry));
+  note.textContent = 'Tu peux modifier les contributions ajoutées avec ce navigateur depuis l’activation de cette option.';
+  byId('recap-content').replaceChildren(entries.length ? makeTable(entries, showActions) : element('p', message));
+}
+
+function canEditEntry(entry) {
+  return local || Boolean(firestore?.canEdit(entry));
 }
 
 function makeId() {
@@ -307,15 +345,15 @@ async function request(path = '', payload) {
   return result;
 }
 
-async function change(action) {
+async function change(action, status = byId('status')) {
   busy = true;
-  byId('status').textContent = '';
+  status.textContent = '';
   render();
   try {
     await action();
     return true;
   } catch (error) {
-    byId('status').textContent = error instanceof TypeError || error.name === 'TimeoutError' || error.name === 'FirebaseError'
+    status.textContent = error instanceof TypeError || error.name === 'TimeoutError' || error.name === 'FirebaseError'
       ? 'Impossible de joindre le tableau. Réessayez dans un instant.'
       : error.message;
     return false;
@@ -407,7 +445,8 @@ byId('add').addEventListener('submit', async event => {
       else data.entries.push(entry);
       persistLocal();
     } else if (firestore) {
-      await firestore.addEntry(entry);
+      if (editing) await firestore.updateEntry(entry);
+      else await firestore.addEntry(entry);
     } else {
       data = (await request('/entries', entry)).state;
     }
@@ -424,11 +463,56 @@ byId('cancel-edit').addEventListener('click', () => {
 });
 
 byId('individual').addEventListener('click', () => {
+  editingRecap = false;
+  byId('recap-status').textContent = '';
   fillNames(byId('filter'), current);
   renderRecap();
   byId('recap').showModal();
 });
-byId('filter').addEventListener('change', renderRecap);
+byId('filter').addEventListener('change', () => {
+  editingRecap = false;
+  byId('recap-status').textContent = '';
+  renderRecap();
+});
+byId('recap-edit').addEventListener('click', () => {
+  editingRecap = !editingRecap;
+  byId('recap-status').textContent = '';
+  renderRecap();
+});
+
+function beginEntryEdit(entry, dialog) {
+  if (busy || !canEditEntry(entry)) return;
+  resetEntry();
+  editing = entry.id;
+  selectPerson(entry.name);
+  for (const field of ['type', 'description', 'quantity', 'unit', 'comments']) {
+    byId(field).value = entry[field] ?? '';
+  }
+  if (!Number.isInteger(entry.quantity)) {
+    byId('quantity').min = '0.01';
+    byId('quantity').step = 'any';
+    byId('quantity').inputMode = 'decimal';
+  }
+  dialog.close();
+  render();
+  byId('type').focus();
+}
+
+async function deleteRecapEntry(entry) {
+  if (busy || !canEditEntry(entry) || !confirm('Supprimer la contribution « ' + entry.description + ' » ?')) return;
+  const status = byId('recap-status');
+  await change(async () => {
+    if (local) {
+      data.entries = data.entries.filter(item => item.id !== entry.id);
+      persistLocal();
+    } else {
+      await firestore.deleteEntry(entry.id);
+    }
+    if (editing === entry.id) resetEntry();
+    status.textContent = 'Contribution supprimée.';
+  }, status);
+  byId('filter').focus();
+}
 
 function managementButton(label, action) {
   const button = element('button', label);
@@ -460,22 +544,7 @@ function renderManagement(selected) {
     const actions = element('div', '');
     actions.className = 'toolbar';
     actions.append(
-      managementButton('Modifier', () => {
-        resetEntry();
-        editing = entry.id;
-        selectPerson(entry.name);
-        for (const field of ['type', 'description', 'quantity', 'unit', 'comments']) {
-          byId(field).value = entry[field] ?? '';
-        }
-        if (!Number.isInteger(entry.quantity)) {
-          byId('quantity').min = '0.01';
-          byId('quantity').step = 'any';
-          byId('quantity').inputMode = 'decimal';
-        }
-        byId('management').close();
-        render();
-        byId('type').focus();
-      }),
+      managementButton('Modifier', () => beginEntryEdit(entry, byId('management'))),
       managementButton('Supprimer', () => {
         if (!confirm('Supprimer cette contribution ?')) return;
         data.entries = data.entries.filter(item => item.id !== entry.id);
@@ -569,7 +638,7 @@ function showFirestoreError() {
 
 async function startFirestore() {
   try {
-    const { connectFirestore } = await import('./firestore.js');
+    const { connectFirestore } = await import('./firestore.js?v=20261203-modifier');
     firestore = connectFirestore(firebaseConfig, nameKey, state => {
       data = state;
       ready = true;

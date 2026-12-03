@@ -18,7 +18,7 @@ service cloud.firestore {
         let entry = request.resource.data;
         return entry.keys().hasOnly([
             'participantId', 'name', 'type', 'description',
-            'quantity', 'unit', 'comments', 'createdAt'
+            'quantity', 'unit', 'comments', 'createdAt', 'ownerUid'
           ])
           && entry.participantId is string
           && entry.participantId.matches('n-[^/]+')
@@ -29,12 +29,25 @@ service cloud.firestore {
           && entry.quantity is int && entry.quantity >= 1 && entry.quantity <= 9999
           && entry.unit in ['bouteille', 'paquet', 'canette', 'pièce', 'portion', 'boîte', 'sachet', 'litre', 'kg', 'g']
           && validText(entry.comments, 0, 200)
-          && entry.createdAt == request.time
           && get(/databases/$(database)/documents/participants/$(entry.participantId)).data.name == entry.name;
       }
 
+      function ownsEntry() {
+        return request.auth != null && resource.data.get('ownerUid', '') == request.auth.uid;
+      }
+
       allow read: if true;
-      allow create: if entryId.matches('[0-9a-f]{32}') && validContribution();
+      allow create: if entryId.matches('[0-9a-f]{32}')
+        && validContribution()
+        && request.resource.data.createdAt == request.time
+        && (!('ownerUid' in request.resource.data)
+            || (request.auth != null && request.resource.data.ownerUid == request.auth.uid));
+      allow update: if ownsEntry()
+        && validContribution()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'type', 'description', 'quantity', 'unit', 'comments'
+        ]);
+      allow delete: if ownsEntry();
     }
   }
 }

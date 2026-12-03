@@ -19,8 +19,10 @@ La détection accepte les majuscules, les accents facultatifs et les variantes u
 
 GitHub Pages héberge la page et Cloud Firestore conserve les prénoms et contributions. Les visiteurs peuvent consulter le tableau et ajouter des données. Dans la [console Firebase](https://console.firebase.google.com/), les collections `participants` et `contributions` permettent de corriger ou de supprimer les données partagées. Pour retirer un participant et ses apports, supprimer ses contributions puis son document dans `participants`.
 
+Dans **Récap par personne**, **Modifier** ouvre les actions par article. Les nouveaux apports sont modifiables depuis le navigateur qui les a ajoutés. Les anciens apports restent modifiables dans la console Firebase. Le mode essai permet de modifier et de supprimer tous les apports du navigateur.
+
 1. Créer la base Firestore `(default)` en mode production et enregistrer une application Web.
-2. Dans **Firestore → Règles**, publier le contenu de `firestore.rules`.
+2. Dans **Authentication → Mode de connexion**, activer **Anonyme**. Dans **Firestore → Règles**, publier le contenu de `firestore.rules`.
 3. Renseigner la configuration publique de l’application Web dans `docs/config.js`. GitHub Pages publie la branche `main` depuis `/docs`.
 4. Tester une inscription et une contribution sur deux appareils ou dans deux sessions de navigation. Les deux tableaux se synchronisent pendant qu’ils sont ouverts. Les anciens essais du navigateur restent dans leur liste locale.
 

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Secret Santa 2026</title>
-<link rel="stylesheet" href="style.css?v=20261202-regimes">
+<link rel="stylesheet" href="style.css?v=20261203-modifier">
 </head>
 <body>
 <header>
@@ -57,7 +57,12 @@
 </main>
 <dialog id="recap" aria-labelledby="recap-title">
 <div class="dialog-head"><h2 id="recap-title">Récap par personne</h2><form method="dialog"><button class="secondary">Fermer</button></form></div>
+<div class="recap-controls">
 <label>Personne à afficher<select id="filter"></select></label>
+<button type="button" class="secondary" id="recap-edit" aria-controls="recap-content" hidden>Modifier</button>
+</div>
+<p id="recap-edit-note" class="muted note" hidden></p>
+<p id="recap-status" class="status note" role="status"></p>
 <div id="recap-content"></div>
 </dialog>
 <dialog id="management" aria-labelledby="management-title">
@@ -76,6 +81,6 @@
 <div id="managed-entries"></div>
 </dialog>
 <script src="config.js?v=20261202-firebase" defer></script>
-<script src="app.js?v=20261202-regimes" defer></script>
+<script src="app.js?v=20261203-modifier" defer></script>
 </body>
 </html>
