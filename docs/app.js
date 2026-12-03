@@ -245,8 +245,15 @@ function renderRecap() {
   toggle.disabled = busy;
   toggle.textContent = showActions ? 'Terminer' : 'Modifier';
   const note = byId('recap-edit-note');
-  note.hidden = !firestore || !entries.some(entry => !canEditEntry(entry));
-  note.textContent = 'Tu peux modifier les contributions ajoutées avec ce navigateur depuis l’activation de cette option.';
+  const notices = [];
+  if (firestore && entries.some(entry => !entry.ownerUid)) {
+    notices.push('Les apports saisis avec l’ancien formulaire se modifient dans la console Firebase.');
+  }
+  if (firestore && entries.some(entry => entry.ownerUid && !canEditEntry(entry))) {
+    notices.push('Pour modifier un apport ajouté depuis un autre navigateur, rouvre le site sur ce navigateur.');
+  }
+  note.hidden = !notices.length;
+  note.textContent = notices.join(' ');
   byId('recap-content').replaceChildren(entries.length ? makeTable(entries, showActions) : element('p', message));
 }
 
